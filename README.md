@@ -11,11 +11,25 @@ Authority), a run-in-order audit framework, copy-paste JSON-LD schema patterns f
 a full audit checklist. The [agent-readiness playbook](references/agent-readiness.md)
 covers scanner baselines, machine-readable discovery and production workflow tests.
 
+It also covers **ARO, agent readiness optimization**: whether an AI agent can find, read and
+use a site. ARO is measured as a score out of 100 (the share of scored checks that pass) plus a
+level from 0 to 5, by the same rules as Cloudflare's [Is It Agent Ready](https://isitagentready.com/).
+It is not a ranking or citation claim.
+
+## Agent-readiness MCP server
+
+Installed as a plugin, the skill connects Zine's public agent-readiness MCP server,
+`https://tryzine.ai/mcp` (no account or key), through its `.mcp.json`. Its one tool,
+`check_agent_readiness`, takes a public URL and returns the score, the level and the fix for
+each failing check; the skill calls it in the first step of every audit. For localhost and
+preview builds, `scripts/agent-ready.mjs` runs the same checks locally with no dependencies.
+Cloned into your skills folder instead, the skill calls the same server over plain HTTP.
+
 ## What makes it stay current
 
 The skill's **first step** fetches live, weekly-refreshed research from a companion repo —
 [`aeo-geo-research`](https://github.com/adamperlis/aeo-geo-research) — via a simple HTTP fetch
-of raw Markdown. No API key, no MCP, no account. If the fetch fails, it falls back to the
+of raw Markdown. No API key and no account. If the fetch fails, it falls back to the
 snapshot bundled in `references/feed-insights.md`, and the durable principles in `SKILL.md`
 always apply regardless.
 
@@ -68,6 +82,9 @@ entirely optional; the skill works fully without it.
 | `references/audit-checklist.md` | Systematic full SEO/AEO/GEO audit checklist |
 | `references/feed-insights.md` | Offline snapshot of the distilled insights (live copy is fetched at runtime) |
 | `references/field-lessons.md` | First-party lessons from real audits — the agent test method, the branded/unbranded diagnostic, bot user agents, comparison coverage |
+| `references/keyword-research.md` | Keyword and question research: Search Console, assistant fan-out, autocomplete, competitors, the query map |
+| `scripts/agent-ready.mjs` | Local agent-readiness scanner: score, level and fix plan, for localhost and preview builds |
+| `.mcp.json` | Connects Zine's agent-readiness MCP server when installed as a plugin |
 
 ## License
 
