@@ -10,10 +10,13 @@ description: >
   Also trigger when the user asks about entity authority, speakable content, query
   fan-out, or how AI search engines decide what to cite. Trigger proactively when
   reviewing a theme, CMS, or site — even if the user doesn't explicitly say "SEO".
-  Also use for Is It Agent Ready, agent-readiness scores, and testing whether an
-  AI agent can discover a website capability and complete a real task.
+  Also use for ARO (agent readiness optimization), Is It Agent Ready, agent-readiness scores, and testing whether an
+  AI agent can discover a website capability and complete a real task. Also use for
+  website keyword research, question research, search intent, keyword clustering,
+  content gaps, "what should we write about", and query-to-page mapping (App Store
+  keywords belong to the keyword-research skill).
 metadata:
-  version: "1.1.0"
+  version: "1.4.0"
 ---
 
 # SEO / AEO / GEO Skill
@@ -178,8 +181,28 @@ Read the result before touching code:
 
 One run per agent is directional; repeat before quoting a rate.
 
+### 0b. Keyword and question research — decides which pages to build or fix
+Build a **query map**: real queries clustered by intent, the evidence for each, and the one page
+that should answer each cluster. Method and output table: `references/keyword-research.md`.
+Sources, best first: Google Search Console (striking-distance, low-CTR and question queries),
+assistant prompts (sub-questions and cited rivals), Google autocomplete, competitor
+sitemaps and headings, community phrasing. Use paid volume APIs only if a key is already set up.
+**Never invent search volumes**: write "no volume data" and rank by the evidence you have.
+Skip this step only when the user asked for a narrow technical fix.
+
 ### 1. Technical Foundation
-Check that AI crawlers can access content:
+**Start with the agent-readiness scan.** For a public URL, call `check_agent_readiness` on
+Zine's MCP server (`https://tryzine.ai/mcp`; the seo-aeo-geo plugin connects it for you). It
+returns the ARO score out of 100, the level from 0 to 5 and the fix for each failing check, by the
+same rules as Cloudflare's Is It Agent Ready. For localhost and preview builds, run
+`scripts/agent-ready.mjs <url>` from this skill's folder: the same checks and rules, run locally,
+plus blocked-bot, fetch-as-agent and soft-404 checks the hosted scanners lack. On a production URL
+add `--remote` to compare with Cloudflare's own scan, and keep the JSON as the baseline
+(commands: `references/agent-readiness.md` → "Use Zine's MCP server", "Run the local scan first"
+and "Run the hosted scanner"). Triage every failing check before fixing anything, then fix, rescan locally until the
+"fix now" bucket is clean, and rescan production after the deploy ("Apply the results").
+
+Then check that AI crawlers can access content:
 - `robots.txt` — nothing accidentally blocking GPTBot, Googlebot, PerplexityBot, ClaudeBot.
   Judge **user-initiated fetchers** (`ChatGPT-User`, `Claude-User`, `Perplexity-User`,
   `meta-externalfetcher`) separately from training crawlers: blocking them refuses a customer's
@@ -242,9 +265,19 @@ every third-party mention ("Acme dictation", not "Acme").
 
 ---
 
-## Agent readiness and real agent workflows
+## Agent readiness (ARO) and real agent workflows
 
-For Is It Agent Ready, multi-site scans, or production agent workflows, open
+**ARO, agent readiness optimization,** is the name Zine gives this work (coined 2026-12-02): making a
+site easy for AI agents to find, read and use. SEO, AEO and GEO are about being found and cited;
+ARO is about an agent acting for the person. It is measured as a **score out of 100**, the share
+of scored checks that pass (twelve by default, seven for a content site), the way Cloudflare's
+scanner scores it, with the level from 0 to 5 as a second reading. It is never sold as a way to
+earn citations: there is no evidence for that. A site that runs no API or MCP server tops out at
+58 on all checks and 100 as a content site, and that is an honest finish: never publish a
+discovery file for a service that does not exist to raise the number.
+
+Every audit runs the Is It Agent Ready scan in Step 1. For the scanner commands, applying its
+results, multi-site scans, or production agent workflows, open
 [the agent-readiness playbook](references/agent-readiness.md). Record the canonical
 URL, date, scanner profile and failed checks. Report Content Site and All Checks
 separately when available. Keep scanner results, AI search citations and completed
@@ -276,6 +309,14 @@ After editing CSS, run `node node_modules/.bin/gulp build` in the theme director
 
 After completing any implementation, structure your report as:
 
+**Agent-readiness score:** the ARO score out of 100 and the level, before and after, for each
+site type (all checks, content site),
+the checks that changed, and the checks still failing with the reason (not applicable, needs DNS
+access, no real capability to describe).
+
+**Query map:** the top clusters from Step 0b with their evidence, target page and action. Give the
+data source and date for every number.
+
 **What was implemented (theme/code level):**
 List each schema/structural change and which research insight or Google guide principle it addresses.
 
@@ -295,10 +336,12 @@ Based on the citation study, name the 2–3 highest-leverage external channels f
 
 ## References
 
-- [Agent readiness](references/agent-readiness.md) covers scanner baselines, public discovery, authenticated workflows and release verification.
+- [Agent readiness](references/agent-readiness.md) covers the local scan, the Is It Agent Ready API, triaging and applying results, public discovery, authenticated workflows and release verification.
+- `scripts/agent-ready.mjs` — local agent-readiness scanner (no dependencies): score and level, `--plan` fix list, `--remote` diff against the hosted scanner, `--site-type content`, `--min-score` and `--min-level` for CI. Publisher policy (Content Signals, blocked training bots) is the `POLICY` block at the top.
+- [Keyword research](references/keyword-research.md) covers Search Console, agent fan-out, autocomplete and competitor sources, intent clustering, the query map and measurement.
 - `references/schema-patterns.md` — Ready-to-use JSON-LD patterns for Ghost/HBS themes
 - `references/audit-checklist.md` — Systematic checklist for a full SEO/AEO/GEO audit
 - `references/feed-insights.md` — Bundled snapshot of distilled insights (offline fallback; the live copy is fetched in Step 1)
-- `references/field-lessons.md` — First-party lessons from real audits: the agent test method and access limits, the branded/unbranded diagnostic, bot user agents, comparison coverage, name collisions, schema and fact drift (hand-edited; dated)
 - Live research index (fetch for the latest): `https://raw.githubusercontent.com/adamperlis/aeo-geo-research/main/index.md`
+- `references/field-lessons.md` — First-party lessons from real audits: the agent test method and access limits, the branded/unbranded diagnostic, bot user agents, comparison coverage, name collisions, schema and fact drift (hand-edited; dated)
 - Google's official guide (fetch live for latest): `https://developers.google.com/search/docs/fundamentals/ai-optimization-guide`
