@@ -82,7 +82,7 @@ entirely optional; the skill works fully without it.
 | `references/audit-checklist.md` | Systematic full SEO/AEO/GEO audit checklist |
 | `references/feed-insights.md` | Offline snapshot of the distilled insights (live copy is fetched at runtime) |
 | `references/field-lessons.md` | First-party lessons from real audits — the agent test method, the branded/unbranded diagnostic, bot user agents, comparison coverage |
-| `references/keyword-research.md` | Keyword and question research: Search Console, assistant fan-out, autocomplete, competitors, the query map |
+| `references/keyword-research.md` | Keyword and question research: Search Console (with the comparison-intent regex filter), assistant fan-out, autocomplete, competitors, the query map |
 | `scripts/agent-ready.mjs` | Local agent-readiness scanner: score, level and fix plan, for localhost and preview builds |
 | `.mcp.json` | Connects Zine's agent-readiness MCP server when installed as a plugin |
 
