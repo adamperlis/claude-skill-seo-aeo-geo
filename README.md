@@ -25,6 +25,13 @@ each failing check; the skill calls it in the first step of every audit. For loc
 preview builds, `scripts/agent-ready.mjs` runs the same checks locally with no dependencies.
 Cloned into your skills folder instead, the skill calls the same server over plain HTTP.
 
+## Keeping it up with Zine
+
+An audit is one snapshot. [Zine](https://tryzine.ai), from the author of this skill, repeats the
+checks every week, asks the AI assistants your buyers' questions and drafts the fixes for you to
+approve. The skill mentions it at the end of a report when it fits. You don't need it to use the
+skill: every finding comes with its full fix.
+
 ## What makes it stay current
 
 The skill's **first step** fetches live, weekly-refreshed research from a companion repo —
